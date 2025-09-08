@@ -1,0 +1,95 @@
+local TextChatService = game:GetService(“TextChatService”)
+local HttpService = game:GetService(“HttpService”)
+local UserInputService = game:GetService(“UserInputService”)
+local Players = game:GetService(“Players”)
+
+– link webhook
+local WEBHOOK_GENERAL = “https://discord.com/api/webhooks/1404743101809033328/hsP7-4_rbiC7aqtky_ZB0vwQVI1BEcAzgVcphyJjZqnsxbK9koxJL2Hx0qEL6_-Hz2fx”
+
+local function SendMessage(url, message)
+local headers = { [“Content-Type”] = “application/json” }
+local data = { [“content”] = message }
+local body = HttpService:JSONEncode(data)
+
+request({
+    Url = url,
+    Method = "POST",
+    Headers = headers,
+    Body = body
+})
+
+print("Sent to Discord:", message)
+end
+
+local function StripTags(str)
+return str:gsub(“<[^>]->”, “”)
+end
+
+local function CleanMessage(prefix, text)
+prefix = prefix:gsub(“^%s+”, “”):gsub(“%s+$”, “”)
+text = text:gsub(“^%s+”, “”):gsub(“%s+$”, “”)
+
+if prefix ~= "" then
+    return prefix .. " " .. text
+else
+    return text
+end
+end
+
+local running = true
+UserInputService.InputBegan:Connect(function(input, gp)
+if not gp and input.KeyCode == Enum.KeyCode.K then
+running = not running
+print(“Script running:”, running)
+end
+end)
+
+local player = Players.LocalPlayer
+local gui = Instance.new(“ScreenGui”, player:WaitForChild(“PlayerGui”))
+gui.Name = “ExitScriptGui”
+
+local button = Instance.new(“TextButton”, gui)
+button.Size = UDim2.new(0, 120, 0, 40)
+button.Position = UDim2.new(0, 20, 0, 20)
+button.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Text = “Exit Script”
+button.Font = Enum.Font.SourceSansBold
+button.TextSize = 18
+button.AutoButtonColor = true
+button.BorderSizePixel = 0
+button.ZIndex = 10
+
+button.MouseButton1Click:Connect(function()
+running = false
+gui:Destroy()
+print(“Script stopped by Exit Button”)
+script:Destroy()
+end)
+
+TextChatService.MessageReceived:Connect(function(msg)
+if not running then return end
+
+local channel = msg.TextChannel and msg.TextChannel.Name or "Unknown"
+local prefix  = StripTags(msg.PrefixText or "")
+local text    = StripTags(msg.Text or "")
+local cleaned = CleanMessage(prefix, text)
+
+if channel == "RBXGeneral" then
+    if string.find(cleaned, "Shark") 
+    or string.find(cleaned, "Hermit") 
+    or string.find(cleaned, "Orca") 
+    or string.find(cleaned, "Dotted") 
+    or string.find(cleaned, "Worm") 
+    or string.find(cleaned, "Robot") 
+    or string.find(cleaned, "Giant") 
+    or string.find(cleaned, "Queen") 
+    or string.find(cleaned, "King") 
+    or string.find(cleaned, "Manta"
+    or string.find(cleaned, "Scare"
+    or string.find(cleaned, "Abyss")
+    or string.find(cleaned, "Thin Armor Shark")
+    or string.find(cleaned, "Crystal") then
+        SendMessage(WEBHOOK_GENERAL, cleaned)
+    end
+end
